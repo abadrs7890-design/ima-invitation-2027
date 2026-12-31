@@ -81,9 +81,9 @@ function vipPortrait(canvas,tpl,guest,role='',company=''){
   else box(cx-R,cy-R,2*R,2*R,grad(cx-R,cy-R,cx+R,cy+R,'#d9dadc','#b9bbbe'))}
  c.restore();
  c.save();c.shadowColor='#00000099';c.shadowBlur=6;c.shadowOffsetY=3;
- text(guest,561,598,95,grad(0,530,0,600,'#fbe7b0','#e8c174','#cfa052'),'Rom',920,'center');
+ text(guest,561,588,84,grad(0,525,0,595,'#fbe7b0','#e8c174','#cfa052'),'Rom',820,'center');
  const cred=[role,company].filter(Boolean).join('   \u2022   ');
- if(cred){c.font='32px Reg';c.textAlign='center';c.letterSpacing='0.5px';const w=c.measureText(cred).width;if(w>860)c.font=(32*860/w)+'px Reg';c.fillStyle='#ffffff';c.strokeStyle='#ffffff';c.lineWidth=.9;c.fillText(cred,561,639);c.shadowColor='transparent';c.strokeText(cred,561,639)}
+ if(cred){c.font='32px Reg';c.textAlign='center';c.letterSpacing='0.5px';const w=c.measureText(cred).width;if(w>820)c.font=(32*820/w)+'px Reg';c.fillStyle='#ffffff';c.strokeStyle='#ffffff';c.lineWidth=.9;c.fillText(cred,561,647);c.shadowColor='transparent';c.strokeText(cred,561,647)}
  c.restore();
 }
 function vipInitials(name){
