@@ -23,9 +23,9 @@ function honourCard(canvas,id,imgs,guest,time,venue,role='',company=''){
   box(0,0,1200,800,grad(0,0,1200,800,'#050f22','#0b2a4f','#06152b'));
   const glow=c.createRadialGradient(600,330,40,600,330,520);glow.addColorStop(0,'#1c4a7c55');glow.addColorStop(1,'#00000000');box(0,0,1200,800,glow);
   frame(24,24,1152,752,2);frame(34,34,1132,732,.8);corners(48,70);
-  badge(560,52,80);
-  line('A Special Invitation',600,170,66,'#f6dc9f','It',900,1);
-  line('IN HONOUR OF OUR DISTINGUISHED GUEST',600,208,17,'#e9cf95','Bold',800,5);
+  badge(536,42,128);
+  line('A Special Invitation',600,182,66,'#f6dc9f','It',900,1);
+  line('IN HONOUR OF OUR DISTINGUISHED GUEST',600,218,17,'#e9cf95','Bold',800,5);
   const fy=352,r=86;for(const s of [-1,1])giltBranch(600-s*(r+26),fy+230*.47,s,.47);
   photoCircle(600,fy,r);
   line(guest,600,512,64,'#f6dc9f','It',980);
