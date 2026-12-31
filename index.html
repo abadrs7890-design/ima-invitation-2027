@@ -233,7 +233,7 @@ $('reset').onclick=()=>{applyGuest(original);$('editNote').textContent='';render
 async function load(){
  const key=location.hash.slice(1).toLowerCase();
  let g=null;
- if(key){try{const r=await fetch('guests.json');const all=await r.json();g=Object.prototype.hasOwnProperty.call(all,key)?all[key]:null}catch(e){g=null}}
+ if(/^[a-z0-9]{8,32}$/.test(key)){try{const r=await fetch('guests/'+key+'.json',{cache:'no-cache'});g=r.ok?await r.json():null}catch(e){g=null}}
  original=g;origPhoto=null;guestKey=g?key:'';setLink();
  if(g){
   $('greet').textContent='A special invitation for '+g.name;
