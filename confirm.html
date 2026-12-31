@@ -1,0 +1,25 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>IMA Ceremony 2027 · Attendance</title><meta name="robots" content="noindex">
+<style>
+body{margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;background:linear-gradient(135deg,#050f22,#0b2a4f 55%,#06152b);font-family:Georgia,serif;color:#fffaf0;padding:20px;box-sizing:border-box}
+.c{max-width:540px;width:100%;text-align:center;border:1.5px solid #c9a24d;outline:1px solid #c9a24d55;outline-offset:6px;border-radius:6px;padding:40px 26px}
+.k{font:bold 12px Arial;letter-spacing:4px;color:#e9cf95}
+h1{font:italic 34px/1.2 Georgia,serif;color:#f6dc9f;margin:22px 0 14px}
+p{font-size:18px;line-height:1.6;margin:0}
+.r{width:150px;height:1px;background:#c9a24d;margin:22px auto}
+.sp{width:34px;height:34px;border:3px solid #c9a24d55;border-top-color:#f6dc9f;border-radius:50%;margin:24px auto;animation:s 1s linear infinite}@keyframes s{to{transform:rotate(360deg)}}
+</style></head><body><div class="c">
+<img src="mark.png" alt="IMA" width="90" style="background:#003260">
+<div class="k" style="margin-top:14px">SAUDI ARABIA · WESTERN PROVINCE CHAPTER</div>
+<h1 id="t">Confirming your attendance…</h1><div class="sp" id="sp"></div>
+<p id="m"></p><div class="r"></div>
+<p style="font-size:15px;color:#e9cf95">Graduation Recognition Ceremony · Saturday, 23 January 2027 · Jeddah</p>
+</div>
+<script>
+const API='https://script.google.com/macros/s/AKfycbztbfxDIktavfjpJyTW6_6Ce95btgsHsqNvFCPo93nrmfvjH-lpXiIXlyC6i7p9cWKvnA/exec';
+const q=new URLSearchParams(location.search),t=document.getElementById('t'),m=document.getElementById('m'),sp=document.getElementById('sp');
+const u=new URL(API);['e','n','t'].forEach(k=>u.searchParams.set(k,q.get(k)||''));u.searchParams.set('f','json');
+fetch(u,{credentials:'omit'}).then(r=>r.json()).then(j=>{t.textContent=j.title;m.textContent=j.message})
+.catch(()=>{t.textContent='Please try again';m.textContent='We could not reach the confirmation service just now. Please tap the button in your invitation email again in a minute.'})
+.finally(()=>sp.remove());
+</script></body></html>
