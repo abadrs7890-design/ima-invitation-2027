@@ -51,6 +51,12 @@ textarea[dir=rtl]{font-family:"Noto Kufi Arabic",Tahoma,sans-serif;font-size:15p
 .hidden-input{position:absolute;opacity:0;width:1px;height:1px}
 footer{text-align:center;color:#6a8092;font-size:13px;padding:0 18px 30px}
 [hidden]{display:none!important}
+#sheet{position:fixed;inset:0;background:#001a33b3;display:flex;align-items:flex-end;justify-content:center;z-index:50;padding:14px}
+#sheet .box{background:#fff;border-radius:18px;max-width:520px;width:100%;padding:22px 20px;text-align:center;box-shadow:0 -6px 30px #0006}
+#sheet h3{margin:0 0 8px;font:600 22px Poppins,Arial;color:#003260}
+#sheet p{margin:6px 0;color:#2b4357}
+#sheet .ar{text-align:center}
+#sheet .row>*{flex:1 1 100%}
 @media(min-width:900px){main{grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);align-items:start}.span{grid-column:1/-1}}
 </style>
 </head>
@@ -91,6 +97,7 @@ footer{text-align:center;color:#6a8092;font-size:13px;padding:0 18px 30px}
   <p class="ar">احفظ بطاقتك، وانسخ النص، وافتح المنصة. الصق النص وأضف الصورة، وعند علامة @ اختر صفحة الشابتر من الاقتراحات ليظهر المنشن.</p>
  </section>
 </main>
+<div id="sheet" hidden role="dialog" aria-modal="true" aria-labelledby="sheetT"><div class="box"><h3 id="sheetT">✓ Your post text is copied</h3><p id="sheetP">LinkedIn will open with your card only. Tap the empty text box, hold your finger, then tap <b>Paste</b>.</p><p class="ar">تم نسخ نص المنشور. في لينكد إن اضغط مطولًا على خانة الكتابة واختر <b>لصق</b>.</p><div class="row"><button class="primary" id="goShare" type="button">Continue to LinkedIn</button><button id="noShare" type="button">Cancel</button></div></div></div>
 <footer>IMA® Saudi Arabia Western Province Chapter</footer>
 <script src="design.js"></script>
 <script src="portraits.js"></script>
@@ -144,8 +151,10 @@ $('open').addEventListener('click',async e=>{
   const data={files:[readyFile],text:words,title:'IMA Graduation Recognition Ceremony'};
   if(navigator.canShare(data)){
    e.preventDefault();
-   navigator.share(data).then(()=>{status.textContent='Choose '+net+' in the share sheet. Your card goes in as a photo. If the text is missing, paste it: it is already copied.'})
-   .catch(err=>{if(err.name!=='AbortError'){status.textContent='Sharing was not available here. Use Copy post and save your card instead.'}});
+   pending=data;
+   $('sheetP').innerHTML=net+' will open with your card only. Tap the empty text box, hold your finger, then tap <b>Paste</b>.';
+   $('goShare').textContent='Continue to '+net;
+   $('sheet').hidden=false;$('goShare').focus();
    return;
   }
  }
@@ -155,6 +164,14 @@ $('open').addEventListener('click',async e=>{
  else if(net==='Facebook')status.textContent='Facebook opens with your invitation card. Paste your post text: it is already copied.'+(saved?' Your card was also downloaded.':'');
  else status.textContent='Your post is copied'+(saved?' and your card was downloaded':'')+'. Open '+net+', start a new post, add the card and paste the text.';
 });
+let pending=null;
+$('goShare').addEventListener('click',()=>{
+ const data=pending;$('sheet').hidden=true;if(!data)return;
+ navigator.clipboard?.writeText(data.text).catch(()=>{});
+ navigator.share(data).then(()=>{status.textContent='Done. If the text is missing in '+net+', hold the text box and tap Paste: it is copied.'})
+ .catch(err=>{if(err.name!=='AbortError'){status.textContent='Sharing was not available here. Save your card and use Copy post.'}});
+});
+$('noShare').addEventListener('click',()=>{$('sheet').hidden=true;pending=null});
 $('card').addEventListener('load',()=>{readyFile=null;cardFile().then(f=>{readyFile=f}).catch(()=>{})});
 post.addEventListener('input',()=>{drafts[net+lang]=post.value;setLink()});
 $('nets').addEventListener('click',e=>{const b=e.target.closest('button');if(b){net=b.dataset.n;drawShare()}});
