@@ -106,8 +106,8 @@ const cv=document.createElement('canvas');cv.width=1800;cv.height=1200;
 
 // ---------- share texts ----------
 const nets={
- LinkedIn:{tag:'@IMA KSA Western Province Chapter',open:t=>'https://www.linkedin.com/feed/?shareActive=true&text='+encodeURIComponent(t)},
- Facebook:{tag:'@IMAWesternProvinceSA',open:()=>'https://www.facebook.com/'},
+ LinkedIn:{tag:'@IMA KSA Western Province Chapter',open:t=>'https://www.linkedin.com/feed/?shareActive=true&text='+encodeURIComponent(withLink(t))},
+ Facebook:{tag:'@IMAWesternProvinceSA',open:()=>'https://www.facebook.com/sharer/sharer.php?u='+encodeURIComponent(cardPage())},
  Instagram:{tag:'@ima.ksawesternregion',open:()=>'https://www.instagram.com/'},
  TikTok:{tag:'@ima.ksawesternregion',open:()=>'https://www.tiktok.com/upload'}
 };
@@ -116,7 +116,11 @@ const text={
  en:m=>'Honored to receive a special invitation from '+m+' to attend the IMA Graduation Recognition Ceremony on Saturday, 23 January 2027 in Jeddah.\n\nAn evening to celebrate the professionals who earned their IMA certifications, and the dedication behind every achievement. Looking forward to congratulating this year\u2019s honorees.\n\n'+tags,
  ar:m=>'سعدت بتلقي دعوة خاصة من '+m+'\u200F لحضور حفل تكريم الحاصلين على شهادات IMA\u200F، يوم السبت 23 يناير 2027 في جدة.\n\nأمسية للاحتفاء بالمهنيين الذين نالوا شهاداتهم المهنية، وبالجهد والمثابرة وراء كل إنجاز. أتطلع لتهنئة المكرَّمين هذا العام.\n\n#جدة #حفل_تكريم_IMA '+tags.replace(' #Jeddah','')
 };
-let net='LinkedIn',lang='en';const drafts={};
+let net='LinkedIn',lang='en';const drafts={};let guestKey='';let readyFile=null;
+function cardPage(){const base=location.origin+location.pathname.replace(/[^/]*$/,'');return guestKey?base+'g/'+guestKey+'.html':base}
+function withLink(t){const u=cardPage();return t.includes(u)?t:t+'\n\n'+u}
+const phone=matchMedia('(pointer:coarse)').matches&&/Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent);
+async function saveCard(){try{const f=await cardFile();const a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=f.name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000);return true}catch(x){return false}}
 const post=$('post'),status=$('status');
 $('nets').innerHTML=Object.keys(nets).map(n=>'<button type="button" data-n="'+n+'" aria-pressed="false">'+n+'</button>').join('');
 function drawShare(){
@@ -134,19 +138,24 @@ async function cardFile(){
  return new File([b],'IMA-Invitation-2027.jpg',{type:'image/jpeg'});
 }
 $('open').addEventListener('click',async e=>{
- const words=post.value;
+ const words=net==='LinkedIn'?withLink(post.value):post.value;
  navigator.clipboard?.writeText(words).catch(()=>{});
- let file=null;
- try{if(navigator.canShare){file=await cardFile().catch(()=>null)}}catch(x){file=null}
- const data=file?{files:[file],text:words,title:'IMA Graduation Recognition Ceremony'}:null;
- if(data&&navigator.canShare(data)){
-  e.preventDefault();
-  try{await navigator.share(data);status.textContent='If '+net+' opened without the text, paste it: it is already copied.'}
-  catch(err){if(err.name!=='AbortError'){status.textContent='Sharing was not available here. Use Copy post and save your card instead.'}}
-  return;
+ if(phone&&navigator.canShare&&readyFile){
+  const data={files:[readyFile],text:words,title:'IMA Graduation Recognition Ceremony'};
+  if(navigator.canShare(data)){
+   e.preventDefault();
+   navigator.share(data).then(()=>{status.textContent='Choose '+net+' in the share sheet. Your card goes in as a photo. If the text is missing, paste it: it is already copied.'})
+   .catch(err=>{if(err.name!=='AbortError'){status.textContent='Sharing was not available here. Use Copy post and save your card instead.'}});
+   return;
+  }
  }
- status.textContent='Your post is copied and '+net+' opens with the text. Add your card there: press and hold the card at the top to save it, then attach it to the post.';
+ const edited=$('card').src.startsWith('data:');
+ const saved=await saveCard();
+ if(net==='LinkedIn')status.textContent='LinkedIn opens with your post and a link that shows your invitation card as the preview.'+(saved?' Your card was also downloaded'+(edited?' with your changes. To post your edited design, remove the link preview and add the downloaded image with the photo button.':'. You can add it as a photo instead of the preview if you prefer.'):'');
+ else if(net==='Facebook')status.textContent='Facebook opens with your invitation card. Paste your post text: it is already copied.'+(saved?' Your card was also downloaded.':'');
+ else status.textContent='Your post is copied'+(saved?' and your card was downloaded':'')+'. Open '+net+', start a new post, add the card and paste the text.';
 });
+$('card').addEventListener('load',()=>{readyFile=null;cardFile().then(f=>{readyFile=f}).catch(()=>{})});
 post.addEventListener('input',()=>{drafts[net+lang]=post.value;setLink()});
 $('nets').addEventListener('click',e=>{const b=e.target.closest('button');if(b){net=b.dataset.n;drawShare()}});
 $('langs').addEventListener('click',e=>{const b=e.target.closest('button');if(b){lang=b.dataset.l;drawShare()}});
@@ -208,7 +217,7 @@ async function load(){
  const key=location.hash.slice(1).toLowerCase();
  let g=null;
  if(key){try{const r=await fetch('guests.json');const all=await r.json();g=Object.prototype.hasOwnProperty.call(all,key)?all[key]:null}catch(e){g=null}}
- original=g;origPhoto=null;
+ original=g;origPhoto=null;guestKey=g?key:'';setLink();
  if(g){
   $('greet').textContent='A special invitation for '+g.name;
   $('card').src=g.card;showBusy(false);
