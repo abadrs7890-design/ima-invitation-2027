@@ -63,3 +63,19 @@ function honourCard(canvas,id,imgs,guest,time,venue,role='',company=''){
   line(when,tx,694,26,navy,'Bold',660);line(place,tx,734,22,navy,'Reg',660);
  }
 }
+// Portrait VIP card (design 59) on the chapter's navy template: photo, name and title are the only per-guest parts.
+function vipPortrait(canvas,tpl,guest,role='',company=''){
+ c=canvas.getContext('2d');c.setTransform(canvas.width/1122,0,0,canvas.width/1122,0,0);
+ c.drawImage(tpl,0,0,1122,1402);
+ const cx=558,cy=387,R=137;
+ c.save();c.shadowColor='#00000080';c.shadowBlur=18;c.shadowOffsetY=5;
+ c.beginPath();c.arc(cx,cy,R,0,2*pi);c.fillStyle=grad(cx-R,cy-R,cx+R,cy+R,'#a87a35','#f7e0a6','#c3964c','#f3d598','#9c7232');c.fill();c.restore();
+ c.beginPath();c.arc(cx,cy,R-4,0,2*pi);c.fillStyle='#071a33';c.fill();
+ c.save();c.beginPath();c.arc(cx,cy,R-8,0,2*pi);c.clip();
+ box(cx-R,cy-R,2*R,2*R,grad(cx-R,cy-R,cx+R,cy+R,'#d9dadc','#b9bbbe'));if(portrait)cropInto(cx,cy,2*(R-8),2*(R-8));c.restore();
+ c.save();c.shadowColor='#00000099';c.shadowBlur=6;c.shadowOffsetY=3;
+ text(guest,561,598,95,grad(0,530,0,600,'#fbe7b0','#e8c174','#cfa052'),'Rom',920,'center');
+ const cred=[role,company].filter(Boolean).join('   \u2022   ');
+ if(cred){c.font='32px Reg';c.textAlign='center';c.letterSpacing='0.5px';const w=c.measureText(cred).width;if(w>860)c.font=(32*860/w)+'px Reg';c.fillStyle='#ffffff';c.strokeStyle='#ffffff';c.lineWidth=.9;c.fillText(cred,561,639);c.shadowColor='transparent';c.strokeText(cred,561,639)}
+ c.restore();
+}
