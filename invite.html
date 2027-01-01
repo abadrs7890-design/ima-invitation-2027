@@ -167,7 +167,7 @@ $('copy').addEventListener('click',()=>{navigator.clipboard.writeText(post.value
  if(g.type==='honoree')document.querySelector('.hello h1').textContent='Graduation Recognition Ceremony';
  const list=Array.isArray(g.cards)&&g.cards.length?g.cards:(g.card?[{label:'Design 1',src:g.card}]:[]);
  if(list.length>1){
-  $('designs').innerHTML=list.map((d,i)=>'<button type="button" data-i="'+i+'" aria-pressed="'+(i===0)+'"><img src="'+d.src+'" alt="" loading="lazy">'+(i+1)+' · '+d.label.replace(/[<>&"]/g,'')+'</button>').join('');
+  $('designs').innerHTML=list.map((d,i)=>'<button type="button" data-i="'+i+'" aria-pressed="'+(i===0)+'"><img src="'+(d.thumb||d.src)+'" alt="" loading="lazy">'+(i+1)+' · '+d.label.replace(/[<>&"]/g,'')+'</button>').join('');
   $('designs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=list[+b.dataset.i];
    document.querySelectorAll('#designs button').forEach(x=>x.setAttribute('aria-pressed',x===b));
    $('busy').hidden=false;$('card').src=d.src;status.textContent=''});
