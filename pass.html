@@ -1,0 +1,55 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Your Entry Pass · IMA Ceremony 2027</title><meta name="robots" content="noindex"><meta name="theme-color" content="#081630">
+<style>
+*{box-sizing:border-box}body{margin:0;min-height:100vh;background:radial-gradient(circle at 50% 0,#173a6b,#050f22 70%);font-family:Georgia,serif;color:#fffaf0;display:flex;flex-direction:column;align-items:center;padding:22px 16px 36px}
+.k{font:bold 11px Arial;letter-spacing:4px;color:#e9cf95;text-align:center;margin:6px 0 14px}
+#wrap{width:100%;max-width:420px;text-align:center}
+#pass{width:100%;height:auto;border-radius:18px;box-shadow:0 18px 50px #000a;display:block}
+.btn{display:block;width:100%;margin:16px 0 0;padding:15px;border:0;border-radius:12px;font:bold 16px Arial;cursor:pointer;background:linear-gradient(135deg,#b88a3e,#f3d99a,#c9a24d);color:#052f50}
+.note{font:14px/1.6 Arial;color:#d8e2ee;margin:14px 0 0}.ar{direction:rtl;font-family:Tahoma,Arial,sans-serif}
+.msg{font-size:18px;line-height:1.6;margin-top:40px}
+#busy{width:34px;height:34px;border:3px solid #c9a24d55;border-top-color:#f6dc9f;border-radius:50%;margin:60px auto;animation:s 1s linear infinite}@keyframes s{to{transform:rotate(360deg)}}
+</style></head><body>
+<img src="mark.png" alt="IMA" width="78" style="background:#003260">
+<div class="k">SAUDI ARABIA · WESTERN PROVINCE CHAPTER</div>
+<div id="wrap"><div id="busy"></div></div>
+<script src="qrcode.js"></script>
+<script>
+{
+const API='https://script.google.com/macros/s/AKfycbztbfxDIktavfjpJyTW6_6Ce95btgsHsqNvFCPo93nrmfvjH-lpXiIXlyC6i7p9cWKvnA/exec';
+const wrap=document.getElementById('wrap');
+const id=(location.hash.slice(1).match(/[\w-]{16}/)||[''])[0];
+const TH={VIP:{bg:'#081630',bg2:'#122c50',fr:'#c9a24d',ac:'#f6dc9f',label:'VIP GUEST'},Honoree:{bg:'#081c46',bg2:'#173f8a',fr:'#8cb2eb',ac:'#d6e4fa',label:'HONOREE'},Regular:{bg:'#0a3822',bg2:'#186e42',fr:'#96dcaf',ac:'#e2f6e9',label:'GUEST'}};
+function fail(t){wrap.innerHTML='<p class="msg"></p><p class="note">Please use the button in your Entry Pass email, or show the QR code in the email at the entrance.</p>';wrap.querySelector('.msg').textContent=t}
+if(!id){fail('This pass link is not complete.')}
+else{const u=new URL(API);u.searchParams.set('a','pass');u.searchParams.set('p',id);
+ fetch(u,{credentials:'omit'}).then(r=>r.json()).then(j=>{if(!j.ok)return fail('We could not find this entry pass.');draw(j)}).catch(()=>fail('No connection just now. Please try again in a minute.'))}
+function draw(j){
+ let name=j.name||'';const test=/\(test pass\)\s*$/i.test(name);name=name.replace(/\s*\(test pass\)\s*$/i,'');
+ const t=TH[j.type]||TH.Regular;const W=900,H=1300;const c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');
+ const g=x.createLinearGradient(0,0,0,H);g.addColorStop(0,t.bg);g.addColorStop(1,t.bg2);x.fillStyle=g;x.fillRect(0,0,W,H);
+ x.strokeStyle=t.fr;x.lineWidth=4;x.strokeRect(28,28,W-56,H-56);x.lineWidth=1;x.strokeRect(42,42,W-84,H-84);
+ const ctr=(y,s,font,col)=>{x.font=font;x.fillStyle=col;x.textAlign='center';x.fillText(s,W/2,y)};
+ const logo=new Image();logo.onload=()=>{const h=90,w=logo.width*h/logo.height;x.drawImage(logo,(W-w)/2,78,w,h);finish()};logo.onerror=finish;logo.src='mark.png';
+ function finish(){
+  ctr(212,'SAUDI ARABIA · WESTERN PROVINCE CHAPTER','bold 19px Arial',t.ac);
+  ctr(268,'Graduation Recognition Ceremony','italic 44px Georgia',"#fff");
+  x.font='bold 46px Arial';const tw=x.measureText(t.label).width;x.fillStyle=t.fr;rr((W-tw)/2-40,304,tw+80,80,40);x.fill();ctr(362,t.label,'bold 46px Arial',t.bg);
+  const q=qrcode(0,'M');q.addData('IMA2027:'+id);q.make();const n=q.getModuleCount(),qs=540,cell=qs/n,x0=(W-qs)/2,y0=420;
+  x.fillStyle='#fff';rr(x0-26,y0-26,qs+52,qs+52,26);x.fill();x.strokeStyle=t.fr;x.lineWidth=6;x.stroke();
+  x.fillStyle='#0a1423';for(let r=0;r<n;r++)for(let k=0;k<n;k++)if(q.isDark(r,k))x.fillRect(Math.floor(x0+k*cell),Math.floor(y0+r*cell),Math.ceil(cell),Math.ceil(cell));
+  let fs=52;do{x.font='bold '+fs+'px Georgia';fs-=2}while(x.measureText(name).width>W-140&&fs>26);ctr(1060,name,x.font,'#fff');
+  ctr(1112,test?'TEST PASS':'ENTRY PASS · ONE PERSON','bold 20px Arial',t.ac);
+  ctr(1164,'Saturday, 23 January 2027 · Jeddah','26px Arial','#fff');ctr(1208,'Please show this code at the entrance','22px Arial',t.ac);
+  const img=new Image();img.id='pass';img.alt='Your entry pass';img.src=c.toDataURL('image/png');
+  wrap.innerHTML='';wrap.appendChild(img);
+  const b=document.createElement('button');b.className='btn';b.type='button';b.textContent='Save to Photos';wrap.appendChild(b);
+  const p=document.createElement('p');p.className='note';p.innerHTML='Show this pass to the reception team at the entrance. You can also press and hold the pass to save it.<br><span class="ar">اعرض هذا الـ Pass على فريق الاستقبال عند الدخول، ويمكنك الضغط مطولًا عليه لحفظه.</span>';wrap.appendChild(p);
+  b.addEventListener('click',()=>c.toBlob(async bl=>{const f=new File([bl],'IMA-Entry-Pass-2027.png',{type:'image/png'});
+   try{if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],title:'IMA Entry Pass'});return}}catch(e){if(e.name==='AbortError')return}
+   const a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=f.name;document.body.appendChild(a);a.click();a.remove()},'image/png'));
+ }
+ function rr(a,b,w,h,r){x.beginPath();x.moveTo(a+r,b);x.arcTo(a+w,b,a+w,b+h,r);x.arcTo(a+w,b+h,a,b+h,r);x.arcTo(a,b+h,a,b,r);x.arcTo(a,b,a+w,b,r);x.closePath()}
+}
+}
+</script></body></html>

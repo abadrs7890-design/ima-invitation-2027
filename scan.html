@@ -107,7 +107,7 @@ function stopCam(){cancelAnimationFrame(raf);if(stream){stream.getTracks().forEa
 $('start').addEventListener('click',async()=>{try{stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'}},audio:false});v.srcObject=stream;await v.play();$('start').hidden=true;$('camNote').textContent='Point the camera at the guest\u2019s QR code.';loop()}catch(e){$('camNote').textContent='The camera did not start. Allow camera access for this page, or use the Guest list.'}});
 function loop(){cancelAnimationFrame(raf);raf=requestAnimationFrame(tick)}
 function tick(){if(!stream||busy)return;if(v.readyState>=2){const w=480,hh=Math.round(w*v.videoHeight/v.videoWidth)||640;cv.width=w;cv.height=hh;cx.drawImage(v,0,0,w,hh);
- const d=cx.getImageData(0,0,w,hh);const q=jsQR(d.data,w,hh,{inversionAttempts:'dontInvert'});
+ const d=cx.getImageData(0,0,w,hh);const q=jsQR(d.data,w,hh,{inversionAttempts:'attemptBoth'});
  if(q&&q.data){const id=passFrom(q.data);if(id){doScan(id);return}else{show({status:'bad',message:'This is not an IMA entry pass.'});busy=true;return}}}
  raf=requestAnimationFrame(tick)}
 // guest list
