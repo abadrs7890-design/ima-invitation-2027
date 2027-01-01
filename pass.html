@@ -20,7 +20,7 @@ const API='https://script.google.com/macros/s/AKfycbztbfxDIktavfjpJyTW6_6Ce95btg
 const wrap=document.getElementById('wrap');
 const id=(location.hash.slice(1).match(/[\w-]{16}/)||[''])[0];
 const TH={VIP:{bg:'#081630',bg2:'#122c50',fr:'#c9a24d',ac:'#f6dc9f',label:'VIP GUEST'},Honoree:{bg:'#081c46',bg2:'#173f8a',fr:'#8cb2eb',ac:'#d6e4fa',label:'HONOREE'},Regular:{bg:'#0a3822',bg2:'#186e42',fr:'#96dcaf',ac:'#e2f6e9',label:'GUEST'}};
-function fail(t){wrap.innerHTML='<p class="msg"></p><p class="note">Please use the button in your Entry Pass email, or show the QR code in the email at the entrance.</p>';wrap.querySelector('.msg').textContent=t}
+function fail(t){wrap.innerHTML='<p class="msg"></p><p class="note">Please show the QR code in your invitation email at the entrance.</p>';wrap.querySelector('.msg').textContent=t}
 if(!id){fail('This pass link is not complete.')}
 else{const u=new URL(API);u.searchParams.set('a','pass');u.searchParams.set('p',id);
  fetch(u,{credentials:'omit'}).then(r=>r.json()).then(j=>{if(!j.ok)return fail('We could not find this entry pass.');draw(j)}).catch(()=>fail('No connection just now. Please try again in a minute.'))}
@@ -40,10 +40,11 @@ function draw(j){
   x.fillStyle='#0a1423';for(let r=0;r<n;r++)for(let k=0;k<n;k++)if(q.isDark(r,k))x.fillRect(Math.floor(x0+k*cell),Math.floor(y0+r*cell),Math.ceil(cell),Math.ceil(cell));
   let fs=52;do{x.font='bold '+fs+'px Georgia';fs-=2}while(x.measureText(name).width>W-140&&fs>26);ctr(1060,name,x.font,'#fff');
   ctr(1112,test?'TEST PASS':'ENTRY PASS · ONE PERSON','bold 20px Arial',t.ac);
-  ctr(1164,'Saturday, 23 January 2027 · Jeddah','26px Arial','#fff');ctr(1208,'Please show this code at the entrance','22px Arial',t.ac);
+  ctr(1164,'Saturday, 23 January 2027 · Jeddah','26px Arial','#fff');ctr(1208,j.confirmed===false?'Confirm your attendance to activate this pass':'Please show this code at the entrance','22px Arial',t.ac);
   const img=new Image();img.id='pass';img.alt='Your entry pass';img.src=c.toDataURL('image/png');
   wrap.innerHTML='';wrap.appendChild(img);
   const b=document.createElement('button');b.className='btn';b.type='button';b.textContent='Save to Photos';wrap.appendChild(b);
+  if(j.confirmed===false){const w=document.createElement('p');w.className='note';w.style.cssText='background:#fff3d6;color:#5a3b00;border-radius:10px;padding:12px;margin-top:0;margin-bottom:14px';w.innerHTML='<b>Not active yet.</b> Please confirm your attendance with the button in your invitation email. Your pass becomes active right away.<br><span class="ar">الـ Pass غير مفعّل بعد. أكّد حضورك من زر التأكيد في إيميل الدعوة ليتفعّل فورًا.</span>';wrap.insertBefore(w,img)}
   const p=document.createElement('p');p.className='note';p.innerHTML='Show this pass to the reception team at the entrance. You can also press and hold the pass to save it.<br><span class="ar">اعرض هذا الـ Pass على فريق الاستقبال عند الدخول، ويمكنك الضغط مطولًا عليه لحفظه.</span>';wrap.appendChild(p);
   b.addEventListener('click',()=>c.toBlob(async bl=>{const f=new File([bl],'IMA-Entry-Pass-2027.png',{type:'image/png'});
    try{if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],title:'IMA Entry Pass'});return}}catch(e){if(e.name==='AbortError')return}

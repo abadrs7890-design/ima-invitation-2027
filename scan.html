@@ -19,7 +19,7 @@ video{width:100%;height:100%;object-fit:cover;display:block}.frame{position:abso
 #result[hidden]{display:none}#result .ic{font-size:64px;line-height:1}#result h2{font-size:30px;margin:14px 0 6px}#result .ty{font:bold 20px Arial;letter-spacing:3px}
 #result p{font-size:18px;margin:10px 0}#result .tap{position:absolute;bottom:26px;left:0;right:0;font-size:14px;opacity:.85}
 .r-in.vip{background:linear-gradient(160deg,#8a6414,#c9a24d)}.r-in.honoree{background:linear-gradient(160deg,#0b234f,#1f4fa8)}.r-in.regular{background:linear-gradient(160deg,#11532f,#22904f)}
-.r-dup{background:#b45309}.r-bad{background:#a61b1b}.testb{display:inline-block;background:#fff;color:#a61b1b;font:bold 13px Arial;padding:3px 9px;border-radius:20px;margin-top:8px}
+.r-dup{background:#b45309}.r-unc{background:linear-gradient(160deg,#6b4a0b,#a9740f)}.acts{display:flex;gap:12px;margin-top:18px;width:100%;max-width:360px}.acts button{flex:1;padding:15px 8px;border-radius:12px;font:bold 16px Arial;border:2px solid #fff;cursor:pointer}.acts .yes{background:#fff;color:#6b4a0b}.acts .no{background:transparent;color:#fff}.r-bad{background:#a61b1b}.testb{display:inline-block;background:#fff;color:#a61b1b;font:bold 13px Arial;padding:3px 9px;border-radius:20px;margin-top:8px}
 input,select{width:100%;padding:12px;border:1px solid #c7d8e2;border-radius:10px;font-size:16px;margin:4px 0 10px;background:#fff}
 label{font-weight:600;font-size:14px;color:#2b4357}
 .row{display:flex;align-items:center;gap:10px;background:#fff;border:1px solid #dbe4ec;border-radius:10px;padding:10px;margin:6px 0}
@@ -87,13 +87,18 @@ Object.keys(tabs).forEach(b=>$(b).addEventListener('click',()=>{Object.keys(tabs
 let resumeT=null;
 function show(j){
  const r=$('result');let c,ic,h2,ty='',p='';
- if(j.status==='in'){c='r-in '+cls(j.type);ic='✓';h2=j.name;ty=label(j.type);p=(j.walkin?'New guest checked in':'Welcome! Checked in')+' at '+j.at}
+ if(j.status==='in'){c='r-in '+cls(j.type);ic='✓';h2=j.name;ty=label(j.type);p=(j.admitted?'Let in (not confirmed) · checked in':j.walkin?'New guest checked in':'Welcome! Checked in')+' at '+j.at}
  else if(j.status==='dup'){c='r-dup';ic='!';h2=j.name;ty=label(j.type);p='Already checked in at '+j.at+(j.by?' by '+j.by:'')}
+ else if(j.status==='unconfirmed'){c='r-unc';ic='?';h2=j.name;ty=label(j.type);p='Invited, but did not confirm attendance. Let them in?'}
  else{c='r-bad';ic='✕';h2='Not valid';p=j.message||'Pass not found.'}
  r.className=c;r.innerHTML='<div class="ic">'+ic+'</div><h2></h2><div class="ty"></div><p></p>'+(j.test?'<span class="testb">TEST PASS</span>':'')+'<div class="tap">Tap to scan the next guest</div>';
  r.querySelector('h2').textContent=h2;r.querySelector('.ty').textContent=ty;r.querySelector('p').textContent=p;r.hidden=false;
+ if(j.status==='unconfirmed'){const a=document.createElement('div');a.className='acts';a.innerHTML='<button class="yes" type="button">Let in &amp; check in</button><button class="no" type="button">Not now</button>';
+  r.querySelector('.tap').before(a);r.querySelector('.tap').textContent='The guest will be recorded as invited, not confirmed';
+  a.addEventListener('click',e=>e.stopPropagation());a.querySelector('.no').onclick=hide;
+  a.querySelector('.yes').onclick=ev=>{ev.target.disabled=true;ev.target.textContent='Checking in…';call({a:'admit',p:j.pass}).then(show).catch(()=>show({status:'bad',message:'No connection. Try again.'}))}}
  try{navigator.vibrate&&navigator.vibrate(j.status==='in'?120:[80,60,80,60,80])}catch(e){}
- clearTimeout(resumeT);resumeT=setTimeout(hide,j.status==='in'?3500:6000);
+ clearTimeout(resumeT);if(j.status!=='unconfirmed')resumeT=setTimeout(hide,j.status==='in'?3500:6000);
  call({a:'stats'}).then(x=>x.ok&&drawCounts(x.stats)).catch(()=>{});
 }
 function hide(){clearTimeout(resumeT);$('result').hidden=true;busy=false;if(!$('scanS').hidden&&stream)loop()}
