@@ -18,7 +18,7 @@ p{font-size:18px;line-height:1.6;margin:0}
 <script>
 const API='https://script.google.com/macros/s/AKfycbztbfxDIktavfjpJyTW6_6Ce95btgsHsqNvFCPo93nrmfvjH-lpXiIXlyC6i7p9cWKvnA/exec';
 const q=new URLSearchParams(location.search),t=document.getElementById('t'),m=document.getElementById('m'),sp=document.getElementById('sp');
-const u=new URL(API);['e','n','t'].forEach(k=>u.searchParams.set(k,q.get(k)||''));u.searchParams.set('f','json');
+const u=new URL(API);['e','n','t'].forEach(k=>u.searchParams.set(k,q.get(k)||''));if(q.get('g'))u.searchParams.set('g',q.get('g'));u.searchParams.set('f','json');
 fetch(u,{credentials:'omit'}).then(r=>r.json()).then(j=>{t.textContent=j.title;m.textContent=j.message})
 .catch(()=>{t.textContent='Please try again';m.textContent='We could not reach the confirmation service just now. Please tap the button in your invitation email again in a minute.'})
 .finally(()=>sp.remove());
