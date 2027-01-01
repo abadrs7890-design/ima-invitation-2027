@@ -104,7 +104,7 @@ function drawCounts(s){if(!s)return;$('counts').innerHTML=['VIP','Honoree','Regu
 function gate(msg){$('gate').hidden=false;$('app').hidden=true;if(msg)$('gateMsg').textContent=msg}
 function start(){if(!me){gate();return}call({a:'auth'}).then(j=>{if(!j.ok){localStorage.removeItem('imaScanner');gate('This phone is not on the reception team. Please ask the chapter for your scanner link.');return}
  $('app').hidden=false;$('who').textContent='Signed in as '+j.scanner;drawCounts(j.stats);if(pendingPass)doScan(pendingPass)}).catch(()=>gate('No connection. Check the internet and reload this page.'))}
-if(pairCode){const u=new URL(API);u.searchParams.set('a','pair');u.searchParams.set('c',pairCode);
+if(pairCode){const u=new URL(API);u.searchParams.set('a','pair');u.searchParams.set('code',pairCode);
  fetch(u,{credentials:'omit'}).then(r=>r.json()).then(j=>{if(j.ok){me={s:j.s,k:j.k};localStorage.setItem('imaScanner',JSON.stringify(me));$('wName').textContent='Welcome, '+j.name;$('welcome').hidden=false;$('wGo').onclick=()=>{$('welcome').hidden=true;start()}}
   else if(me)start();else gate(j.message||'This pairing code has expired. Please ask for a new one.')}).catch(()=>gate('No connection. Check the internet and scan the code again.'))}
 else start();
