@@ -1,25 +1,77 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>IMA Ceremony 2027 · Attendance</title><meta name="robots" content="noindex">
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>IMA Ceremony 2027 · Your Entry Pass</title><meta name="robots" content="noindex"><meta name="theme-color" content="#050f22">
 <style>
-body{margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;background:linear-gradient(135deg,#050f22,#0b2a4f 55%,#06152b);font-family:Georgia,serif;color:#fffaf0;padding:20px;box-sizing:border-box}
-.c{max-width:540px;width:100%;text-align:center;border:1.5px solid #c9a24d;outline:1px solid #c9a24d55;outline-offset:6px;border-radius:6px;padding:40px 26px}
-.k{font:bold 12px Arial;letter-spacing:4px;color:#e9cf95}
-h1{font:italic 34px/1.2 Georgia,serif;color:#f6dc9f;margin:22px 0 14px}
-p{font-size:18px;line-height:1.6;margin:0}
-.r{width:150px;height:1px;background:#c9a24d;margin:22px auto}
-.sp{width:34px;height:34px;border:3px solid #c9a24d55;border-top-color:#f6dc9f;border-radius:50%;margin:24px auto;animation:s 1s linear infinite}@keyframes s{to{transform:rotate(360deg)}}
-</style></head><body><div class="c">
-<img src="mark.png" alt="IMA" width="90" style="background:#003260">
-<div class="k" style="margin-top:14px">SAUDI ARABIA · WESTERN PROVINCE CHAPTER</div>
-<h1 id="t">Confirming your attendance…</h1><div class="sp" id="sp"></div>
-<p id="m"></p><div class="r"></div>
-<p style="font-size:15px;color:#e9cf95">Graduation Recognition Ceremony · Saturday, 23 January 2027 · Jeddah</p>
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;background:radial-gradient(circle at 50% -10%,var(--glow,#173a6b),#050f22 68%);font-family:Georgia,serif;color:#fffaf0;display:flex;flex-direction:column;align-items:center;padding:26px 16px 40px;transition:background 1.2s}
+.k{font:bold 11px Arial;letter-spacing:4px;color:var(--ac,#e9cf95);text-align:center;margin:12px 0 0}
+#wait{max-width:520px;width:100%;text-align:center;margin-top:60px}
+#wait h1{font:italic 30px/1.25 Georgia,serif;color:#f6dc9f;margin:0 0 10px}
+.sp{width:36px;height:36px;border:3px solid #c9a24d44;border-top-color:#f6dc9f;border-radius:50%;margin:26px auto;animation:spin 1s linear infinite}@keyframes spin{to{transform:rotate(360deg)}}
+#wait p{font-size:17px;line-height:1.6;margin:0;color:#e8eef6}
+#done{display:none;width:100%;max-width:430px;text-align:center}
+.orn{color:var(--fr,#c9a24d);letter-spacing:8px;font-size:14px;margin:18px 0 4px;opacity:0;animation:up .8s .1s forwards}
+#done h1{font:italic 30px/1.2 Georgia,serif;color:#fff;margin:0 0 6px;opacity:0;animation:up .8s .25s forwards}
+.sub{font:15px/1.6 Arial;color:#d8e2ee;margin:0 0 20px;opacity:0;animation:up .8s .4s forwards}
+.stage{perspective:1200px;position:relative}
+.card{position:relative;border-radius:18px;overflow:hidden;box-shadow:0 22px 60px #000b,0 0 0 1px #ffffff14;transform-origin:50% 40%;opacity:0;animation:reveal 1.5s .55s cubic-bezier(.2,.8,.2,1) forwards}
+.card img{display:block;width:100%;height:auto}
+.card:after{content:"";position:absolute;inset:0;background:linear-gradient(115deg,transparent 35%,#ffffff55 50%,transparent 65%);transform:translateX(-120%);animation:shine 1.6s 1.9s ease-out forwards;pointer-events:none}
+@keyframes reveal{0%{opacity:0;transform:rotateX(38deg) translateY(50px) scale(.88)}60%{opacity:1}100%{opacity:1;transform:none}}
+@keyframes shine{to{transform:translateX(120%)}}
+@keyframes up{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+.acts{opacity:0;animation:up .8s 2.1s forwards}
+.btn{display:block;width:100%;margin:16px 0 0;padding:15px;border-radius:12px;font:bold 16px Arial;cursor:pointer;text-decoration:none;text-align:center}
+.gold{border:0;background:linear-gradient(135deg,#b88a3e,#f3d99a,#c9a24d);color:#052f50}
+.ghost{background:transparent;color:#fff;border:1.5px solid var(--fr,#c9a24d)}
+.cal{display:none;gap:10px;margin-top:10px}.cal.on{display:flex}.cal a{flex:1;margin:0;padding:12px 6px;font-size:14px}
+.note{font:14px/1.7 Arial;color:#d8e2ee;margin:18px 0 0}.ar{direction:rtl;display:block;font-family:Tahoma,Arial,sans-serif;margin-top:6px}
+.foot{font:13px Arial;color:var(--ac,#e9cf95);margin-top:22px;letter-spacing:1px}
+</style></head><body>
+<img src="mark.png" alt="IMA" width="82" style="background:#003260">
+<div class="k">SAUDI ARABIA · WESTERN PROVINCE CHAPTER</div>
+<div id="wait"><h1 id="t">Confirming your attendance…</h1><div class="sp" id="sp"></div><p id="m"></p></div>
+<div id="done">
+ <div class="orn">✦ ✦ ✦</div>
+ <h1 id="dh"></h1>
+ <p class="sub" id="ds"></p>
+ <div class="stage"><div class="card" id="card"></div></div>
+ <div class="acts">
+  <button class="btn gold" id="save" type="button">Save to Photos</button>
+  <button class="btn ghost" id="addcal" type="button">Add to Calendar</button>
+  <div class="cal" id="cal"><a class="btn ghost" id="gcal" target="_blank" rel="noopener">Google Calendar</a><a class="btn ghost" id="ical" download="IMA-Ceremony-2027.ics">Apple · Outlook</a></div>
+  <p class="note">Please present this pass to the reception team at the entrance. You can open it again at any time with the Confirm attendance button in your invitation.<span class="ar">يُرجى إبراز تصريح الدخول لفريق الاستقبال عند الوصول، ويمكنكم فتحه مرة أخرى في أي وقت من زر تأكيد الحضور في دعوتكم.</span></p>
+  <div class="foot">Graduation Recognition Ceremony · Saturday, 23 January 2027 · Jeddah</div>
+ </div>
 </div>
+<script src="qrcode.js"></script><script src="passcard.js"></script>
 <script>
 const API='https://script.google.com/macros/s/AKfycbztbfxDIktavfjpJyTW6_6Ce95btgsHsqNvFCPo93nrmfvjH-lpXiIXlyC6i7p9cWKvnA/exec';
-const q=new URLSearchParams(location.search),t=document.getElementById('t'),m=document.getElementById('m'),sp=document.getElementById('sp');
+const BASE='https://abadrs7890-design.github.io/ima-invitation-2027/';
+const q=new URLSearchParams(location.search),$=id=>document.getElementById(id);
 const u=new URL(API);['e','n','t'].forEach(k=>u.searchParams.set(k,q.get(k)||''));['g','x'].forEach(k=>{if(q.get(k))u.searchParams.set(k,q.get(k))});u.searchParams.set('f','json');
-fetch(u,{credentials:'omit'}).then(r=>r.json()).then(j=>{t.textContent=j.title;m.textContent=j.message})
-.catch(()=>{t.textContent='Please try again';m.textContent='We could not reach the confirmation service just now. Please tap the button in your invitation email again in a minute.'})
-.finally(()=>sp.remove());
+function plain(t,m){$('t').textContent=t;$('m').textContent=m;$('sp').remove()}
+fetch(u,{credentials:'omit'}).then(r=>r.json()).then(j=>{if(!j.ok||!j.pass)return plain(j.title,j.message);show(j)})
+.catch(()=>plain('Please try again','We could not reach the confirmation service just now. Please tap the button in your invitation email again in a minute.'));
+function show(j){
+ const th=(window.IMA_PASS_THEME||{})[j.type]||IMA_PASS_THEME.Regular,r=document.documentElement.style;
+ r.setProperty('--glow',th.bg2);r.setProperty('--fr',th.fr);r.setProperty('--ac',th.ac);
+ const first=String(j.name||'').replace(/\s*\(test pass\)\s*$/i,'');
+ $('dh').textContent=j.again?'Welcome back':'Thank you, '+first;
+ $('ds').textContent=j.again?'Your attendance is confirmed. Here is your entry pass.':'Your attendance is confirmed and your entry pass is now active.';
+ drawImaPass({id:j.pass,name:j.name,type:j.type,test:j.test}).then(c=>{
+  const img=new Image();img.alt='Your entry pass';img.src=c.toDataURL('image/png');$('card').appendChild(img);
+  $('wait').remove();$('done').style.display='block';
+  $('save').onclick=()=>c.toBlob(async bl=>{const f=new File([bl],'IMA-Entry-Pass-2027.png',{type:'image/png'});
+   try{if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],title:'IMA Entry Pass'});return}}catch(e){if(e.name==='AbortError')return}
+   const a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=f.name;document.body.appendChild(a);a.click();a.remove()},'image/png');
+ });
+ const passUrl=BASE+'pass.html#'+j.pass,title='IMA Graduation Recognition Ceremony',loc='Marriott Hotel, Madinah Road, Jeddah';
+ const det='Your entry pass: '+passUrl+'\nPlease present it at the entrance. The time will be confirmed by the chapter.';
+ const g=new URL('https://calendar.google.com/calendar/render');g.searchParams.set('action','TEMPLATE');g.searchParams.set('text',title);g.searchParams.set('dates','20270123/20270124');g.searchParams.set('details',det);g.searchParams.set('location',loc);
+ $('gcal').href=g.toString();
+ const esc=s=>s.replace(/[\\;,]/g,m=>'\\'+m).replace(/\n/g,'\\n');
+ const ics=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//IMA KSA Western Province Chapter//Ceremony 2027//EN','BEGIN:VEVENT','UID:ima2027-'+j.pass+'@imachapter.org','DTSTAMP:20270101T000000Z','DTSTART;VALUE=DATE:20270123','DTEND;VALUE=DATE:20270124','SUMMARY:'+esc(title),'LOCATION:'+esc(loc),'DESCRIPTION:'+esc(det),'URL:'+passUrl,'END:VEVENT','END:VCALENDAR'].join('\r\n');
+ $('ical').href=URL.createObjectURL(new Blob([ics],{type:'text/calendar'}));
+ $('addcal').onclick=()=>$('cal').classList.toggle('on');
+}
 </script></body></html>
