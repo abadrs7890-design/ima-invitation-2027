@@ -87,7 +87,7 @@ footer{text-align:center;color:#6a8092;font-size:13px;padding:0 18px 30px}
   <textarea id="post" aria-label="Post text"></textarea>
   <div class="row"><a class="btn primary" id="open" target="_blank" rel="noopener">Share on LinkedIn</a><button id="copy" type="button">Copy post only</button></div>
   <p class="ok" id="status" role="status"></p>
-  <div id="pasteTip" hidden><b>Your post text is copied.</b> In <span id="tipNet">LinkedIn</span>, press and hold the text box, then tap <b>Paste</b>.<div class="ar">النص منسوخ. في التطبيق اضغط مطولًا على خانة الكتابة واختر لصق.</div><div class="row"><button id="tipCopy" type="button">Copy text again</button></div></div>
+  <div id="pasteTip" hidden><b>Your post text is copied.</b> In <span id="tipNet">LinkedIn</span>, press and hold the text box, then tap <b>Paste</b>.<div class="ar">النص منسوخ. في التطبيق اضغط مطولًا على خانة الكتابة واختر لصق.</div><div class="tagLine2" style="background:#fff8e6;border:1px solid #e3c77a;border-radius:10px;padding:9px 12px;margin:8px 0;font-size:14px;color:#5a4410;text-align:left">💡 <b>A small favour:</b> please don’t forget to tag our chapter page! Delete <b class="tagName">@IMA KSA Western Province Chapter</b> in the text, type <b>@</b> and pick the chapter page from the list.<div class="ar" style="text-align:right;color:#5a4410;margin-top:4px">💡 لا تنسَ من فضلك عمل منشن لصفحة الشابتر: امسح الاسم المكتوب، واكتب <b>@</b> واختر صفحة الشابتر من القائمة.</div></div><div class="row"><button id="tipCopy" type="button">Copy text again</button></div></div>
  </section>
  <section>
   <h2>How to post</h2>
@@ -95,7 +95,7 @@ footer{text-align:center;color:#6a8092;font-size:13px;padding:0 18px 30px}
   <p class="ar">احفظ بطاقتك، وانسخ النص، وافتح المنصة. الصق النص وأضف الصورة، وعند علامة @ اختر صفحة الشابتر من الاقتراحات ليظهر المنشن.</p>
  </section>
 </main>
-<div id="sheet" hidden role="dialog" aria-modal="true" aria-labelledby="sheetT"><div class="box"><h3 id="sheetT">✓ Your post text is copied</h3><p id="sheetP">LinkedIn adds your card, but it leaves the text box empty. To add your text:</p><ol class="steps"><li>Tap <b id="goName">Continue to LinkedIn</b> and pick the app.</li><li>In the app, press and hold <b>“Share your thoughts…”</b></li><li>Tap <b>Paste</b>, then <b>Post</b>.</li></ol><p class="ar">تم نسخ نص المنشور. بعد ما يفتح التطبيق اضغط مطولًا على خانة الكتابة واختر <b>لصق</b>.</p><textarea id="sheetText" readonly aria-label="Your copied post"></textarea><div class="row"><button class="primary" id="goShare" type="button">Continue to LinkedIn</button><button id="copyAgain" type="button">Copy text again</button><button id="noShare" type="button">Cancel</button></div></div></div>
+<div id="sheet" hidden role="dialog" aria-modal="true" aria-labelledby="sheetT"><div class="box"><h3 id="sheetT">✓ Your post text is copied</h3><p id="sheetP">LinkedIn adds your card, but it leaves the text box empty. To add your text:</p><ol class="steps"><li>Tap <b id="goName">Continue to LinkedIn</b> and pick the app.</li><li>In the app, press and hold <b>“Share your thoughts…”</b></li><li>Tap <b>Paste</b>, then <b>Post</b>.</li></ol><div id="tagLine" style="background:#fff8e6;border:1px solid #e3c77a;border-radius:10px;padding:9px 12px;margin:8px 0;font-size:14px;color:#5a4410;text-align:left">💡 <b>A small favour:</b> please don’t forget to tag our chapter page! Delete <b class="tagName">@IMA KSA Western Province Chapter</b> in the text, type <b>@</b> and pick the chapter page from the list.<div class="ar" style="text-align:right;color:#5a4410;margin-top:4px">💡 لا تنسَ من فضلك عمل منشن لصفحة الشابتر: امسح الاسم المكتوب، واكتب <b>@</b> واختر صفحة الشابتر من القائمة.</div></div><p class="ar">تم نسخ نص المنشور. بعد ما يفتح التطبيق اضغط مطولًا على خانة الكتابة واختر <b>لصق</b>.</p><textarea id="sheetText" readonly aria-label="Your copied post"></textarea><div class="row"><button class="primary" id="goShare" type="button">Continue to LinkedIn</button><button id="copyAgain" type="button">Copy text again</button><button id="noShare" type="button">Cancel</button></div></div></div>
 <footer>IMA® Saudi Arabia Western Province Chapter</footer>
 <script>
 {
@@ -121,7 +121,7 @@ const texts={
 };
 let net='LinkedIn',lang='en';const drafts={};let key='';let readyFile=null;
 function cardPage(){const base=location.origin+location.pathname.replace(/[^/]*$/,'');return key?base+'g/'+key+'.html':base}
-function withLink(t){const u=cardPage();return t.includes(u)?t:t+'\n\n'+u}
+function withLink(t){return t}
 const phone=matchMedia('(pointer:coarse)').matches&&/Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent);
 async function cardFile(){const r=await fetch($('card').src);const b=await r.blob();return new File([b],'IMA-Invitation-2027.jpg',{type:'image/jpeg'})}
 async function saveCard(){try{const f=await cardFile();const a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=f.name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000);return true}catch(x){return false}}
@@ -140,7 +140,7 @@ function setLink(){$('open').href=nets[net].open(post.value)}
 function copyNow(t){let ok=false;try{const a=document.createElement('textarea');a.value=t;a.setAttribute('readonly','');a.style.cssText='position:fixed;top:0;left:0;opacity:0;font-size:16px';document.body.appendChild(a);a.focus();a.select();a.setSelectionRange(0,t.length);ok=document.execCommand('copy');a.remove()}catch(x){}
  if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(t).then(()=>{},()=>{})}return ok||!!navigator.clipboard}
 let lastWords='';
-function showTip(){$('tipNet').textContent=net;$('pasteTip').hidden=false}
+function showTip(){$('tipNet').textContent=net;document.querySelectorAll('.tagName').forEach(x=>x.textContent=nets[net].tag);$('pasteTip').hidden=false}
 $('open').addEventListener('click',async e=>{
  const words=net==='LinkedIn'?withLink(post.value):post.value;
  lastWords=words;copyNow(words);
@@ -148,14 +148,14 @@ $('open').addEventListener('click',async e=>{
   const data={files:[readyFile],text:words,title:'IMA Graduation Recognition Ceremony'};
   if(navigator.canShare(data)){
    e.preventDefault();pending=data;
-   $('sheetP').textContent=net+' adds your card, but it leaves the text box empty. To add your text:';$('sheetText').value=words;$('goName').textContent='Continue to '+net;
+   $('sheetP').textContent=net+' adds your card, but it leaves the text box empty. To add your text:';$('sheetText').value=words;$('goName').textContent='Continue to '+net;document.querySelectorAll('.tagName').forEach(x=>x.textContent=nets[net].tag);
    $('goShare').textContent='Continue to '+net;$('sheet').hidden=false;$('goShare').focus();return;
   }
  }
  const saved=await saveCard();
  if(net!=='LinkedIn')showTip();
  const other=document.querySelector('#designs button[aria-pressed=true]')?.dataset.i>0;
- if(net==='LinkedIn')status.textContent='LinkedIn opens with your post and a link that shows your invitation card as the preview.'+(saved?' Your card was also downloaded'+(other?' in the design you chose. To post that design, remove the link preview and add the downloaded image with the photo button.':'. You can add it as a photo instead of the preview if you prefer.'):'');
+ if(net==='LinkedIn')status.textContent='LinkedIn opens with your post.'+(saved?' Your card was downloaded: add it with the photo button.':' Save your card from the top of this page and add it with the photo button.');
  else if(net==='Facebook')status.textContent='Facebook opens with your invitation card. Paste your post text: it is already copied.'+(saved?' Your card was also downloaded.':'');
  else status.textContent='Your post is copied'+(saved?' and your card was downloaded':'')+'. Open '+net+', start a new post, add the card and paste the text.';
 });
