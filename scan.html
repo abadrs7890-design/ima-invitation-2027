@@ -7,8 +7,9 @@ header .t{display:flex;align-items:center;gap:10px}header img{background:#003260
 .counts{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:10px}
 .counts div{border-radius:8px;padding:6px 4px;text-align:center;font-size:12px;color:#fff}.counts span{display:block;font-size:18px;font-weight:bold}
 .vip{background:#a57a1f}.honoree{background:#173f8a}.regular{background:#1d7a4a}.walk{background:#5b6b7b}
-nav{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;padding:10px 12px;background:#fff;border-bottom:1px solid #dbe4ec}
+nav{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;padding:10px 12px;background:#fff;border-bottom:1px solid #dbe4ec}
 nav button{padding:11px 6px;border:1px solid #c7d8e2;border-radius:10px;background:#fff;font:600 15px Arial;color:#003260}
+nav.adm{grid-template-columns:repeat(4,1fr)}nav button[hidden]{display:none}
 nav button[aria-pressed=true]{background:#003260;color:#fff;border-color:#003260}
 main{padding:12px;max-width:640px;margin:0 auto}section[hidden]{display:none}
 .cam{position:relative;background:#000;border-radius:14px;overflow:hidden;aspect-ratio:3/4;max-height:62vh;margin:0 auto}
@@ -50,13 +51,14 @@ h3.pt{display:none}
 <div id="app" hidden>
 <header><div class="t"><img src="mark.png" alt="IMA"><div><b>Reception · Check-in</b><small id="who"></small></div></div>
 <div class="counts" id="counts"></div></header>
-<nav><button id="tScan" aria-pressed="true" type="button">Scan</button><button id="tList" aria-pressed="false" type="button">Guest list</button><button id="tNew" aria-pressed="false" type="button">New guest</button><button id="tTeam" aria-pressed="false" type="button">Team</button></nav>
+<nav><button id="tScan" aria-pressed="true" type="button">Scan</button><button id="tList" aria-pressed="false" type="button">Guest list</button><button id="tNew" aria-pressed="false" type="button">New guest</button><button id="tTeam" aria-pressed="false" type="button" hidden>Team</button></nav>
 <main>
 <section id="scanS">
  <div class="cam"><video id="v" playsinline muted></video><div class="frame"></div></div>
  <button class="big" id="start" type="button">Start camera</button>
  <p class="note" id="camNote">Point the camera at the guest's QR code.</p>
  <canvas id="c" hidden></canvas>
+ <button class="link" id="signout" type="button">Remove this phone from the reception team</button>
 </section>
 <section id="listS" hidden>
  <div class="tools"><input id="q" type="search" placeholder="Search by name" aria-label="Search by name"><button id="print" type="button">Print</button></div>
@@ -84,7 +86,6 @@ h3.pt{display:none}
  <div class="qr"><canvas id="pq" width="230" height="230"></canvas></div>
  <p>On the new phone, open the camera, point it at this code and tap the link that appears.</p>
  <div class="tm" id="pTime"></div><button class="big" id="pdone" type="button" style="margin-bottom:0">Done</button></div>
- <button class="link" id="signout" type="button">Remove this phone from the reception team</button>
 </section>
 </main></div>
 <div id="result" hidden></div>
@@ -103,7 +104,7 @@ const label=t=>({VIP:'VIP GUEST',Honoree:'HONOREE',Regular:'GUEST'}[t]||'GUEST')
 function drawCounts(s){if(!s)return;$('counts').innerHTML=['VIP','Honoree','Regular'].map(t=>'<div class="'+cls(t)+'">'+t+'<span>'+s[t].in+' / '+s[t].expected+'</span></div>').join('')+'<div class="walk">Walk-ins<span>'+s.walkins+'</span></div>'}
 function gate(msg){$('gate').hidden=false;$('app').hidden=true;if(msg)$('gateMsg').textContent=msg}
 function start(){if(!me){gate();return}call({a:'auth'}).then(j=>{if(!j.ok){localStorage.removeItem('imaScanner');gate('This phone is not on the reception team. Please ask the chapter for your scanner link.');return}
- $('app').hidden=false;$('who').textContent='Signed in as '+j.scanner;drawCounts(j.stats);if(pendingPass)doScan(pendingPass)}).catch(()=>gate('No connection. Check the internet and reload this page.'))}
+ $('app').hidden=false;$('who').textContent='Signed in as '+j.scanner;if(j.admin){$('tTeam').hidden=false;document.querySelector('nav').classList.add('adm')}drawCounts(j.stats);if(pendingPass)doScan(pendingPass)}).catch(()=>gate('No connection. Check the internet and reload this page.'))}
 if(pairCode){const u=new URL(API);u.searchParams.set('a','pair');u.searchParams.set('code',pairCode);
  fetch(u,{credentials:'omit'}).then(r=>r.json()).then(j=>{if(j.ok){me={s:j.s,k:j.k};localStorage.setItem('imaScanner',JSON.stringify(me));$('wName').textContent='Welcome, '+j.name;$('welcome').hidden=false;$('wGo').onclick=()=>{$('welcome').hidden=true;start()}}
   else if(me)start();else gate(j.message||'This pairing code has expired. Please ask for a new one.')}).catch(()=>gate('No connection. Check the internet and scan the code again.'))}
