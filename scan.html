@@ -7,7 +7,7 @@ header .t{display:flex;align-items:center;gap:10px}header img{background:#003260
 .counts{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:10px}
 .counts div{border-radius:8px;padding:6px 4px;text-align:center;font-size:12px;color:#fff}.counts span{display:block;font-size:18px;font-weight:bold}
 .vip{background:#a57a1f}.honoree{background:#173f8a}.regular{background:#1d7a4a}.walk{background:#5b6b7b}
-nav{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;padding:10px 12px;background:#fff;border-bottom:1px solid #dbe4ec}
+nav{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;padding:10px 12px;background:#fff;border-bottom:1px solid #dbe4ec}
 nav button{padding:11px 6px;border:1px solid #c7d8e2;border-radius:10px;background:#fff;font:600 15px Arial;color:#003260}
 nav button[aria-pressed=true]{background:#003260;color:#fff;border-color:#003260}
 main{padding:12px;max-width:640px;margin:0 auto}section[hidden]{display:none}
@@ -33,12 +33,24 @@ table{display:none}
 @media print{header,nav,#scanS,#newS,.tools,.row,.note,#result{display:none!important}body{background:#fff}table{display:table;width:100%;border-collapse:collapse;font-size:12px}
 th,td{border:1px solid #999;padding:4px 6px;text-align:left}h3{display:block!important}}
 h3.pt{display:none}
+.card{background:#fff;border:1px solid #dbe4ec;border-radius:14px;padding:16px;margin:4px 0 12px}
+.card h3{margin:0 0 4px;color:#003260;font:bold 18px Georgia,serif}
+.pairbox{text-align:center;background:linear-gradient(160deg,#002447,#003260);color:#fff;border-radius:16px;padding:20px 16px;margin:6px 0 12px}
+.pairbox .qr{background:#fff;border:3px solid #c9a24d;border-radius:14px;padding:12px;display:inline-block;margin:12px 0}
+.pairbox canvas{display:block;width:230px;height:230px;image-rendering:pixelated}
+.pairbox .k{font:bold 11px Arial;letter-spacing:4px;color:#e9cf95}.pairbox h4{font:italic 24px Georgia,serif;margin:6px 0 0}
+.pairbox p{font-size:14px;margin:6px 0;color:#dbe7f2}.pairbox .tm{font:bold 15px Arial;color:#e9cf95}
+.link{background:none;border:0;color:#4d6478;text-decoration:underline;font-size:14px;display:block;margin:18px auto 0}
+#welcome{position:fixed;inset:0;z-index:30;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:28px;color:#fff;background:linear-gradient(160deg,#002447,#003260 60%,#0b3d6e)}
+#welcome[hidden]{display:none}#welcome .st{color:#c9a24d;letter-spacing:10px;font-size:14px}#welcome h2{font:italic 30px Georgia,serif;margin:14px 0 6px}
+#welcome p{color:#dbe7f2;font-size:16px;max-width:340px}#welcome button{margin-top:22px;padding:14px 30px;border:0;border-radius:12px;background:#c9a24d;color:#052f50;font:bold 16px Arial}
 </style></head><body>
-<div id="gate" class="gate" hidden><img src="mark.png" alt="IMA" width="80" style="background:#003260"><h2 style="color:#003260">Reception team only</h2><p id="gateMsg">This page records guests at the entrance. Please open your personal scanner link from the chapter.</p></div>
+<div id="gate" class="gate" hidden><img src="mark.png" alt="IMA" width="80" style="background:#003260"><h2 style="color:#003260">Reception team only</h2><p id="gateMsg">This page records guests at the entrance. To join, ask a reception team member to open <b>Team</b> on their scanner and show you a pairing code, then scan it with this phone’s camera.</p></div>
+<div id="welcome" hidden><div class="st">✦ ✦ ✦</div><h2 id="wName"></h2><p>This phone is now on the reception team for the IMA Graduation Recognition Ceremony.</p><button id="wGo" type="button">Start check-in</button></div>
 <div id="app" hidden>
 <header><div class="t"><img src="mark.png" alt="IMA"><div><b>Reception · Check-in</b><small id="who"></small></div></div>
 <div class="counts" id="counts"></div></header>
-<nav><button id="tScan" aria-pressed="true" type="button">Scan</button><button id="tList" aria-pressed="false" type="button">Guest list</button><button id="tNew" aria-pressed="false" type="button">New guest</button></nav>
+<nav><button id="tScan" aria-pressed="true" type="button">Scan</button><button id="tList" aria-pressed="false" type="button">Guest list</button><button id="tNew" aria-pressed="false" type="button">New guest</button><button id="tTeam" aria-pressed="false" type="button">Team</button></nav>
 <main>
 <section id="scanS">
  <div class="cam"><video id="v" playsinline muted></video><div class="frame"></div></div>
@@ -61,9 +73,22 @@ h3.pt{display:none}
  <label style="display:flex;gap:8px;align-items:center;font-weight:normal"><input id="nx" type="checkbox" style="width:auto;margin:0"> This is a test (not counted)</label>
  <button class="big" type="submit">Check in new guest</button></form>
 </section>
+<section id="teamS" hidden>
+ <div class="card" id="pairForm"><h3>Add a phone</h3><p class="note" style="text-align:left;margin:0 0 10px">The new phone scans a code from this screen. No link is sent by email or message.</p>
+ <label for="pm">Who will use the new phone?</label><select id="pm"></select>
+ <div id="newM" hidden><label for="pn">Name</label><input id="pn" autocomplete="off" placeholder="As it should appear on check-ins">
+ <label for="pe">Email (optional)</label><input id="pe" type="email" autocomplete="off">
+ <label style="display:flex;gap:8px;align-items:center;font-weight:normal"><input id="px" type="checkbox" style="width:auto;margin:0"> This is a test (removed later)</label></div>
+ <button class="big" id="pgo" type="button">Show pairing code</button><p class="note" id="pnote"></p></div>
+ <div class="pairbox" id="pairBox" hidden><div class="k">RECEPTION TEAM · PAIRING CODE</div><h4 id="pName"></h4>
+ <div class="qr"><canvas id="pq" width="230" height="230"></canvas></div>
+ <p>On the new phone, open the camera, point it at this code and tap the link that appears.</p>
+ <div class="tm" id="pTime"></div><button class="big" id="pdone" type="button" style="margin-bottom:0">Done</button></div>
+ <button class="link" id="signout" type="button">Remove this phone from the reception team</button>
+</section>
 </main></div>
 <div id="result" hidden></div>
-<script src="jsQR.js"></script>
+<script src="jsQR.js"></script><script src="qrcode.js"></script>
 <script>
 {
 const API='https://script.google.com/macros/s/AKfycbztbfxDIktavfjpJyTW6_6Ce95btgsHsqNvFCPo93nrmfvjH-lpXiIXlyC6i7p9cWKvnA/exec';
@@ -71,18 +96,22 @@ const $=i=>document.getElementById(i);
 let me=null;try{me=JSON.parse(localStorage.getItem('imaScanner')||'null')}catch(e){}
 const h=new URLSearchParams(location.hash.slice(1));
 if(h.get('s')&&h.get('k')){me={s:h.get('s').toLowerCase(),k:h.get('k')};localStorage.setItem('imaScanner',JSON.stringify(me))}
-let pendingPass=h.get('p');history.replaceState(null,'',location.pathname);
+let pendingPass=h.get('p');const pairCode=h.get('pair');history.replaceState(null,'',location.pathname);
 function call(params){const u=new URL(API);Object.entries(Object.assign({s:me.s,k:me.k},params)).forEach(([a,b])=>u.searchParams.set(a,b));return fetch(u,{credentials:'omit'}).then(r=>r.json())}
 const cls=t=>({VIP:'vip',Honoree:'honoree'}[t]||'regular');
 const label=t=>({VIP:'VIP GUEST',Honoree:'HONOREE',Regular:'GUEST'}[t]||'GUEST');
 function drawCounts(s){if(!s)return;$('counts').innerHTML=['VIP','Honoree','Regular'].map(t=>'<div class="'+cls(t)+'">'+t+'<span>'+s[t].in+' / '+s[t].expected+'</span></div>').join('')+'<div class="walk">Walk-ins<span>'+s.walkins+'</span></div>'}
 function gate(msg){$('gate').hidden=false;$('app').hidden=true;if(msg)$('gateMsg').textContent=msg}
-if(!me)gate();else call({a:'auth'}).then(j=>{if(!j.ok){localStorage.removeItem('imaScanner');gate('This phone is not on the reception team. Please ask the chapter for your scanner link.');return}
- $('app').hidden=false;$('who').textContent='Signed in as '+j.scanner;drawCounts(j.stats);if(pendingPass)doScan(pendingPass)}).catch(()=>gate('No connection. Check the internet and reload this page.'));
+function start(){if(!me){gate();return}call({a:'auth'}).then(j=>{if(!j.ok){localStorage.removeItem('imaScanner');gate('This phone is not on the reception team. Please ask the chapter for your scanner link.');return}
+ $('app').hidden=false;$('who').textContent='Signed in as '+j.scanner;drawCounts(j.stats);if(pendingPass)doScan(pendingPass)}).catch(()=>gate('No connection. Check the internet and reload this page.'))}
+if(pairCode){const u=new URL(API);u.searchParams.set('a','pair');u.searchParams.set('c',pairCode);
+ fetch(u,{credentials:'omit'}).then(r=>r.json()).then(j=>{if(j.ok){me={s:j.s,k:j.k};localStorage.setItem('imaScanner',JSON.stringify(me));$('wName').textContent='Welcome, '+j.name;$('welcome').hidden=false;$('wGo').onclick=()=>{$('welcome').hidden=true;start()}}
+  else if(me)start();else gate(j.message||'This pairing code has expired. Please ask for a new one.')}).catch(()=>gate('No connection. Check the internet and scan the code again.'))}
+else start();
 setInterval(()=>{if(me&&!$('app').hidden)call({a:'stats'}).then(j=>j.ok&&drawCounts(j.stats)).catch(()=>{})},30000);
 // tabs
-const tabs={tScan:'scanS',tList:'listS',tNew:'newS'};
-Object.keys(tabs).forEach(b=>$(b).addEventListener('click',()=>{Object.keys(tabs).forEach(x=>{$(x).setAttribute('aria-pressed',x===b);$(tabs[x]).hidden=x!==b});if(b!=='tScan')stopCam();if(b==='tList')loadList()}));
+const tabs={tScan:'scanS',tList:'listS',tNew:'newS',tTeam:'teamS'};
+Object.keys(tabs).forEach(b=>$(b).addEventListener('click',()=>{Object.keys(tabs).forEach(x=>{$(x).setAttribute('aria-pressed',x===b);$(tabs[x]).hidden=x!==b});if(b!=='tScan')stopCam();if(b==='tList')loadList();if(b==='tTeam')loadTeam()}));
 // result screen
 let resumeT=null;
 function show(j){
@@ -129,5 +158,21 @@ $('print').addEventListener('click',()=>{if(!all.length){loadList();setTimeout((
 // new guest
 $('nf').addEventListener('submit',e=>{e.preventDefault();const btn=e.submitter||$('nf').querySelector('button');btn.disabled=true;
  call({a:'walkin',n:$('nn').value,e:$('ne').value,m:$('nm').value,g:$('ng').value,x:$('nx').checked?'1':''}).then(j=>{show(j);if(j.ok)$('nf').reset()}).catch(()=>show({status:'bad',message:'No connection. Try again.'})).finally(()=>btn.disabled=false)});
+// team: pair a new phone with a one-time code shown on this screen
+let pairT=null;
+function loadTeam(){if($('pairBox').hidden===false)return;$('pnote').textContent='Loading the team…';call({a:'team'}).then(j=>{if(!j.ok){$('pnote').textContent=j.message||'';return}$('pnote').textContent='';
+ const sel=$('pm');sel.innerHTML='';j.team.forEach(t=>{const o=document.createElement('option');o.value=t.id;o.textContent=t.name+(t.id===j.me?' (you)':'');sel.appendChild(o)});
+ const o=document.createElement('option');o.value='';o.textContent='New team member…';sel.appendChild(o);$('newM').hidden=sel.value!==''}).catch(()=>{$('pnote').textContent='No connection.'})}
+$('pm').addEventListener('change',()=>{$('newM').hidden=$('pm').value!==''});
+function drawPair(url){const q=qrcode(0,'M');q.addData(url);q.make();const n=q.getModuleCount(),c=$('pq'),x=c.getContext('2d'),m=2,cell=Math.floor(230/(n+2*m)),off=Math.floor((230-cell*n)/2);
+ x.fillStyle='#fff';x.fillRect(0,0,230,230);x.fillStyle='#0a1423';for(let r=0;r<n;r++)for(let k=0;k<n;k++)if(q.isDark(r,k))x.fillRect(off+k*cell,off+r*cell,cell,cell)}
+function endPair(msg){clearInterval(pairT);$('pairBox').hidden=true;$('pairForm').hidden=false;$('pnote').textContent=msg||''}
+$('pgo').addEventListener('click',()=>{const b=$('pgo'),p={a:'pairstart'};if($('pm').value)p.m=$('pm').value;else{p.n=$('pn').value.trim();p.e=$('pe').value.trim();if($('px').checked)p.x='1';if(!p.n){$('pnote').textContent='Please enter the name.';return}}
+ b.disabled=true;$('pnote').textContent='Preparing the code…';call(p).then(j=>{if(!j.ok){$('pnote').textContent=j.message||'Please try again.';return}
+  drawPair(location.origin+location.pathname+'#pair='+j.code);$('pName').textContent=j.name;$('pairForm').hidden=true;$('pairBox').hidden=false;$('pn').value='';$('pe').value='';$('px').checked=false;
+  const end=Date.now()+j.minutes*60000;const tick=()=>{const s=Math.max(0,Math.round((end-Date.now())/1000));$('pTime').textContent='Works once · valid for '+Math.floor(s/60)+':'+String(s%60).padStart(2,'0');if(!s)endPair('The code expired. Show a new one when the phone is ready.')};tick();clearInterval(pairT);pairT=setInterval(tick,1000)})
+  .catch(()=>{$('pnote').textContent='No connection. Try again.'}).finally(()=>{b.disabled=false})});
+$('pdone').addEventListener('click',()=>{endPair('');loadTeam()});
+$('signout').addEventListener('click',()=>{if(!confirm('Remove this phone from the reception team? You can join again with a new pairing code.'))return;localStorage.removeItem('imaScanner');me=null;stopCam();gate('This phone has left the reception team. To join again, scan a pairing code from a team member.')});
 }
 </script></body></html>
