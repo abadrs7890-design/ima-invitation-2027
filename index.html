@@ -57,6 +57,11 @@ footer{text-align:center;color:#6a8092;font-size:13px;padding:0 18px 30px}
 #sheet p{margin:6px 0;color:#2b4357}
 #sheet .ar{text-align:center}
 #sheet .row>*{flex:1 1 100%}
+#sheet .steps{text-align:left;margin:10px 0 8px;padding-left:22px;color:#10263b;font-size:16px;line-height:1.6}
+#sheet textarea{min-height:0;height:92px;font-size:13px;margin:8px 0 2px}
+#pasteTip{background:#e8f6f0;border:2px solid #0b6b52;border-radius:12px;padding:12px 14px;margin:10px 0;color:#0b4a3a}
+#pasteTip b{color:#063a2d}#pasteTip .row{margin:8px 0 0}
+
 @media(min-width:900px){main{grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);align-items:start}.span{grid-column:1/-1}}
 </style>
 </head>
@@ -90,6 +95,7 @@ footer{text-align:center;color:#6a8092;font-size:13px;padding:0 18px 30px}
   <textarea id="post" aria-label="Post text"></textarea>
   <div class="row"><a class="btn primary" id="open" target="_blank" rel="noopener">Share on LinkedIn</a><button id="copy" type="button">Copy post only</button></div>
   <p class="ok" id="status" role="status"></p>
+  <div id="pasteTip" hidden><b>Your post text is copied.</b> In <span id="tipNet">LinkedIn</span>, press and hold the text box, then tap <b>Paste</b>.<div class="ar">النص منسوخ. في التطبيق اضغط مطولًا على خانة الكتابة واختر لصق.</div><div class="row"><button id="tipCopy" type="button">Copy text again</button></div></div>
  </section>
  <section>
   <h2>How to post</h2>
@@ -97,7 +103,7 @@ footer{text-align:center;color:#6a8092;font-size:13px;padding:0 18px 30px}
   <p class="ar">احفظ بطاقتك، وانسخ النص، وافتح المنصة. الصق النص وأضف الصورة، وعند علامة @ اختر صفحة الشابتر من الاقتراحات ليظهر المنشن.</p>
  </section>
 </main>
-<div id="sheet" hidden role="dialog" aria-modal="true" aria-labelledby="sheetT"><div class="box"><h3 id="sheetT">✓ Your post text is copied</h3><p id="sheetP">LinkedIn will open with your card only. Tap the empty text box, hold your finger, then tap <b>Paste</b>.</p><p class="ar">تم نسخ نص المنشور. في لينكد إن اضغط مطولًا على خانة الكتابة واختر <b>لصق</b>.</p><div class="row"><button class="primary" id="goShare" type="button">Continue to LinkedIn</button><button id="noShare" type="button">Cancel</button></div></div></div>
+<div id="sheet" hidden role="dialog" aria-modal="true" aria-labelledby="sheetT"><div class="box"><h3 id="sheetT">✓ Your post text is copied</h3><p id="sheetP">LinkedIn adds your card, but it leaves the text box empty. To add your text:</p><ol class="steps"><li>Tap <b id="goName">Continue to LinkedIn</b> and pick the app.</li><li>In the app, press and hold <b>“Share your thoughts…”</b></li><li>Tap <b>Paste</b>, then <b>Post</b>.</li></ol><p class="ar">تم نسخ نص المنشور. بعد ما يفتح التطبيق اضغط مطولًا على خانة الكتابة واختر <b>لصق</b>.</p><textarea id="sheetText" readonly aria-label="Your copied post"></textarea><div class="row"><button class="primary" id="goShare" type="button">Continue to LinkedIn</button><button id="copyAgain" type="button">Copy text again</button><button id="noShare" type="button">Cancel</button></div></div></div>
 <footer>IMA® Saudi Arabia Western Province Chapter</footer>
 <script src="design.js"></script>
 <script src="portraits.js"></script>
@@ -144,15 +150,19 @@ async function cardFile(){
  const src=$('card').src;const r=await fetch(src);const b=await r.blob();
  return new File([b],'IMA-Invitation-2027.jpg',{type:'image/jpeg'});
 }
+function copyNow(t){let ok=false;try{const a=document.createElement('textarea');a.value=t;a.setAttribute('readonly','');a.style.cssText='position:fixed;top:0;left:0;opacity:0;font-size:16px';document.body.appendChild(a);a.focus();a.select();a.setSelectionRange(0,t.length);ok=document.execCommand('copy');a.remove()}catch(x){}
+ if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(t).then(()=>{},()=>{})}return ok||!!navigator.clipboard}
+let lastWords='';
+function showTip(){$('tipNet').textContent=net;$('pasteTip').hidden=false}
 $('open').addEventListener('click',async e=>{
  const words=net==='LinkedIn'?withLink(post.value):post.value;
- navigator.clipboard?.writeText(words).catch(()=>{});
+ lastWords=words;copyNow(words);
  if(phone&&navigator.canShare&&readyFile){
   const data={files:[readyFile],text:words,title:'IMA Graduation Recognition Ceremony'};
   if(navigator.canShare(data)){
    e.preventDefault();
    pending=data;
-   $('sheetP').innerHTML=net+' will open with your card only. Tap the empty text box, hold your finger, then tap <b>Paste</b>.';
+   $('sheetP').textContent=net+' adds your card, but it leaves the text box empty. To add your text:';$('sheetText').value=words;$('goName').textContent='Continue to '+net;
    $('goShare').textContent='Continue to '+net;
    $('sheet').hidden=false;$('goShare').focus();
    return;
@@ -160,6 +170,7 @@ $('open').addEventListener('click',async e=>{
  }
  const edited=$('card').src.startsWith('data:');
  const saved=await saveCard();
+ if(net!=='LinkedIn')showTip();
  if(net==='LinkedIn')status.textContent='LinkedIn opens with your post and a link that shows your invitation card as the preview.'+(saved?' Your card was also downloaded'+(edited?' with your changes. To post your edited design, remove the link preview and add the downloaded image with the photo button.':'. You can add it as a photo instead of the preview if you prefer.'):'');
  else if(net==='Facebook')status.textContent='Facebook opens with your invitation card. Paste your post text: it is already copied.'+(saved?' Your card was also downloaded.':'');
  else status.textContent='Your post is copied'+(saved?' and your card was downloaded':'')+'. Open '+net+', start a new post, add the card and paste the text.';
@@ -167,10 +178,13 @@ $('open').addEventListener('click',async e=>{
 let pending=null;
 $('goShare').addEventListener('click',()=>{
  const data=pending;$('sheet').hidden=true;if(!data)return;
- navigator.clipboard?.writeText(data.text).catch(()=>{});
- navigator.share(data).then(()=>{status.textContent='Done. If the text is missing in '+net+', hold the text box and tap Paste: it is copied.'})
+ copyNow(data.text);showTip();
+ navigator.share(data).then(()=>{status.textContent=''})
  .catch(err=>{if(err.name!=='AbortError'){status.textContent='Sharing was not available here. Save your card and use Copy post.'}});
 });
+$('copyAgain').addEventListener('click',()=>{const t=$('sheetText').value;copyNow(t);$('sheetText').select();$('copyAgain').textContent='Copied ✓'});
+$('tipCopy').addEventListener('click',()=>{copyNow(lastWords||post.value);$('tipCopy').textContent='Copied ✓';setTimeout(()=>{$('tipCopy').textContent='Copy text again'},2500)});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&!$('pasteTip').hidden&&lastWords)copyNow(lastWords)});
 $('noShare').addEventListener('click',()=>{$('sheet').hidden=true;pending=null});
 $('card').addEventListener('load',()=>{readyFile=null;cardFile().then(f=>{readyFile=f}).catch(()=>{})});
 post.addEventListener('input',()=>{drafts[net+lang]=post.value;setLink()});
