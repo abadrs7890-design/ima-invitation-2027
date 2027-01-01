@@ -1,0 +1,128 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>IMA Ceremony 2027 · Reception</title><meta name="robots" content="noindex"><meta name="theme-color" content="#003260">
+<style>
+*{box-sizing:border-box}body{margin:0;font:16px/1.45 Arial,Helvetica,sans-serif;background:#f2f5f8;color:#10263b}
+header{background:#003260;color:#fff;padding:12px 14px 10px;position:sticky;top:0;z-index:5}
+header .t{display:flex;align-items:center;gap:10px}header img{background:#003260;height:34px}header b{font-size:16px}header small{display:block;color:#e9cf95;font-size:12px}
+.counts{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:10px}
+.counts div{border-radius:8px;padding:6px 4px;text-align:center;font-size:12px;color:#fff}.counts span{display:block;font-size:18px;font-weight:bold}
+.vip{background:#a57a1f}.honoree{background:#173f8a}.regular{background:#1d7a4a}.walk{background:#5b6b7b}
+nav{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;padding:10px 12px;background:#fff;border-bottom:1px solid #dbe4ec}
+nav button{padding:11px 6px;border:1px solid #c7d8e2;border-radius:10px;background:#fff;font:600 15px Arial;color:#003260}
+nav button[aria-pressed=true]{background:#003260;color:#fff;border-color:#003260}
+main{padding:12px;max-width:640px;margin:0 auto}section[hidden]{display:none}
+.cam{position:relative;background:#000;border-radius:14px;overflow:hidden;aspect-ratio:3/4;max-height:62vh;margin:0 auto}
+video{width:100%;height:100%;object-fit:cover;display:block}.frame{position:absolute;inset:18%;border:3px solid #ffffffcc;border-radius:16px;box-shadow:0 0 0 999px #0006}
+.big{display:block;width:100%;padding:15px;border:0;border-radius:12px;background:#c9a24d;color:#052f50;font:bold 17px Arial;margin:12px 0}
+.note{color:#4d6478;font-size:14px;text-align:center;margin:8px 0}
+#result{position:fixed;inset:0;z-index:20;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:26px;color:#fff}
+#result[hidden]{display:none}#result .ic{font-size:64px;line-height:1}#result h2{font-size:30px;margin:14px 0 6px}#result .ty{font:bold 20px Arial;letter-spacing:3px}
+#result p{font-size:18px;margin:10px 0}#result .tap{position:absolute;bottom:26px;left:0;right:0;font-size:14px;opacity:.85}
+.r-in.vip{background:linear-gradient(160deg,#8a6414,#c9a24d)}.r-in.honoree{background:linear-gradient(160deg,#0b234f,#1f4fa8)}.r-in.regular{background:linear-gradient(160deg,#11532f,#22904f)}
+.r-dup{background:#b45309}.r-bad{background:#a61b1b}.testb{display:inline-block;background:#fff;color:#a61b1b;font:bold 13px Arial;padding:3px 9px;border-radius:20px;margin-top:8px}
+input,select{width:100%;padding:12px;border:1px solid #c7d8e2;border-radius:10px;font-size:16px;margin:4px 0 10px;background:#fff}
+label{font-weight:600;font-size:14px;color:#2b4357}
+.row{display:flex;align-items:center;gap:10px;background:#fff;border:1px solid #dbe4ec;border-radius:10px;padding:10px;margin:6px 0}
+.row .n{flex:1;min-width:0}.row .n b{display:block;overflow:hidden;text-overflow:ellipsis}.row .n small{color:#4d6478}
+.chip{font:bold 11px Arial;color:#fff;border-radius:20px;padding:3px 8px;white-space:nowrap}
+.row button{border:0;border-radius:8px;background:#003260;color:#fff;font:600 14px Arial;padding:9px 12px}
+.ok{color:#0b6b52;font-weight:bold;font-size:13px;text-align:right}
+.gate{max-width:480px;margin:60px auto;text-align:center;background:#fff;border-radius:16px;padding:30px 22px;border:1px solid #dbe4ec}
+.tools{display:flex;gap:8px}.tools input{flex:1;margin:0}.tools button{border:1px solid #c7d8e2;background:#fff;border-radius:10px;padding:0 14px;font:600 14px Arial;color:#003260}
+table{display:none}
+@media print{header,nav,#scanS,#newS,.tools,.row,.note,#result{display:none!important}body{background:#fff}table{display:table;width:100%;border-collapse:collapse;font-size:12px}
+th,td{border:1px solid #999;padding:4px 6px;text-align:left}h3{display:block!important}}
+h3.pt{display:none}
+</style></head><body>
+<div id="gate" class="gate" hidden><img src="mark.png" alt="IMA" width="80" style="background:#003260"><h2 style="color:#003260">Reception team only</h2><p id="gateMsg">This page records guests at the entrance. Please open your personal scanner link from the chapter.</p></div>
+<div id="app" hidden>
+<header><div class="t"><img src="mark.png" alt="IMA"><div><b>Reception · Check-in</b><small id="who"></small></div></div>
+<div class="counts" id="counts"></div></header>
+<nav><button id="tScan" aria-pressed="true" type="button">Scan</button><button id="tList" aria-pressed="false" type="button">Guest list</button><button id="tNew" aria-pressed="false" type="button">New guest</button></nav>
+<main>
+<section id="scanS">
+ <div class="cam"><video id="v" playsinline muted></video><div class="frame"></div></div>
+ <button class="big" id="start" type="button">Start camera</button>
+ <p class="note" id="camNote">Point the camera at the guest's QR code.</p>
+ <canvas id="c" hidden></canvas>
+</section>
+<section id="listS" hidden>
+ <div class="tools"><input id="q" type="search" placeholder="Search by name" aria-label="Search by name"><button id="print" type="button">Print</button></div>
+ <p class="note" id="listNote"></p><div id="list"></div>
+ <h3 class="pt">IMA Graduation Recognition Ceremony 2027 · Guest list</h3>
+ <table id="ptable"><thead><tr><th>#</th><th>Name</th><th>Type</th><th>Checked in</th><th>By</th></tr></thead><tbody></tbody></table>
+</section>
+<section id="newS" hidden>
+ <p class="note">For a guest without a pass. They are recorded as checked in straight away.</p>
+ <form id="nf"><label for="nn">Name</label><input id="nn" required autocomplete="off">
+ <label for="ne">Email</label><input id="ne" type="email" autocomplete="off">
+ <label for="nm">Mobile</label><input id="nm" type="tel" autocomplete="off">
+ <label for="ng">Guest type</label><select id="ng"><option value="regular">Regular guest</option><option value="honoree">Honoree</option><option value="vip">VIP</option></select>
+ <label style="display:flex;gap:8px;align-items:center;font-weight:normal"><input id="nx" type="checkbox" style="width:auto;margin:0"> This is a test (not counted)</label>
+ <button class="big" type="submit">Check in new guest</button></form>
+</section>
+</main></div>
+<div id="result" hidden></div>
+<script src="jsQR.js"></script>
+<script>
+{
+const API='https://script.google.com/macros/s/AKfycbztbfxDIktavfjpJyTW6_6Ce95btgsHsqNvFCPo93nrmfvjH-lpXiIXlyC6i7p9cWKvnA/exec';
+const $=i=>document.getElementById(i);
+let me=null;try{me=JSON.parse(localStorage.getItem('imaScanner')||'null')}catch(e){}
+const h=new URLSearchParams(location.hash.slice(1));
+if(h.get('s')&&h.get('k')){me={s:h.get('s').toLowerCase(),k:h.get('k')};localStorage.setItem('imaScanner',JSON.stringify(me))}
+let pendingPass=h.get('p');history.replaceState(null,'',location.pathname);
+function call(params){const u=new URL(API);Object.entries(Object.assign({s:me.s,k:me.k},params)).forEach(([a,b])=>u.searchParams.set(a,b));return fetch(u,{credentials:'omit'}).then(r=>r.json())}
+const cls=t=>({VIP:'vip',Honoree:'honoree'}[t]||'regular');
+const label=t=>({VIP:'VIP GUEST',Honoree:'HONOREE',Regular:'GUEST'}[t]||'GUEST');
+function drawCounts(s){if(!s)return;$('counts').innerHTML=['VIP','Honoree','Regular'].map(t=>'<div class="'+cls(t)+'">'+t+'<span>'+s[t].in+' / '+s[t].expected+'</span></div>').join('')+'<div class="walk">Walk-ins<span>'+s.walkins+'</span></div>'}
+function gate(msg){$('gate').hidden=false;$('app').hidden=true;if(msg)$('gateMsg').textContent=msg}
+if(!me)gate();else call({a:'auth'}).then(j=>{if(!j.ok){localStorage.removeItem('imaScanner');gate('This phone is not on the reception team. Please ask the chapter for your scanner link.');return}
+ $('app').hidden=false;$('who').textContent='Signed in as '+j.scanner;drawCounts(j.stats);if(pendingPass)doScan(pendingPass)}).catch(()=>gate('No connection. Check the internet and reload this page.'));
+setInterval(()=>{if(me&&!$('app').hidden)call({a:'stats'}).then(j=>j.ok&&drawCounts(j.stats)).catch(()=>{})},30000);
+// tabs
+const tabs={tScan:'scanS',tList:'listS',tNew:'newS'};
+Object.keys(tabs).forEach(b=>$(b).addEventListener('click',()=>{Object.keys(tabs).forEach(x=>{$(x).setAttribute('aria-pressed',x===b);$(tabs[x]).hidden=x!==b});if(b!=='tScan')stopCam();if(b==='tList')loadList()}));
+// result screen
+let resumeT=null;
+function show(j){
+ const r=$('result');let c,ic,h2,ty='',p='';
+ if(j.status==='in'){c='r-in '+cls(j.type);ic='✓';h2=j.name;ty=label(j.type);p=(j.walkin?'New guest checked in':'Welcome! Checked in')+' at '+j.at}
+ else if(j.status==='dup'){c='r-dup';ic='!';h2=j.name;ty=label(j.type);p='Already checked in at '+j.at+(j.by?' by '+j.by:'')}
+ else{c='r-bad';ic='✕';h2='Not valid';p=j.message||'Pass not found.'}
+ r.className=c;r.innerHTML='<div class="ic">'+ic+'</div><h2></h2><div class="ty"></div><p></p>'+(j.test?'<span class="testb">TEST PASS</span>':'')+'<div class="tap">Tap to scan the next guest</div>';
+ r.querySelector('h2').textContent=h2;r.querySelector('.ty').textContent=ty;r.querySelector('p').textContent=p;r.hidden=false;
+ try{navigator.vibrate&&navigator.vibrate(j.status==='in'?120:[80,60,80,60,80])}catch(e){}
+ clearTimeout(resumeT);resumeT=setTimeout(hide,j.status==='in'?3500:6000);
+ call({a:'stats'}).then(x=>x.ok&&drawCounts(x.stats)).catch(()=>{});
+}
+function hide(){clearTimeout(resumeT);$('result').hidden=true;busy=false;if(!$('scanS').hidden&&stream)loop()}
+$('result').addEventListener('click',hide);
+let busy=false;
+function doScan(id){busy=true;call({a:'scan',p:id}).then(show).catch(()=>show({status:'bad',message:'No connection. Try again.'}))}
+function passFrom(text){const m=String(text).match(/([\w-]{16})\s*$/);return m?m[1]:''}
+// camera
+let stream=null,raf=0;const v=$('v'),cv=$('c'),cx=cv.getContext('2d',{willReadFrequently:true});
+function stopCam(){cancelAnimationFrame(raf);if(stream){stream.getTracks().forEach(t=>t.stop());stream=null}$('start').hidden=false}
+$('start').addEventListener('click',async()=>{try{stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'}},audio:false});v.srcObject=stream;await v.play();$('start').hidden=true;$('camNote').textContent='Point the camera at the guest\u2019s QR code.';loop()}catch(e){$('camNote').textContent='The camera did not start. Allow camera access for this page, or use the Guest list.'}});
+function loop(){cancelAnimationFrame(raf);raf=requestAnimationFrame(tick)}
+function tick(){if(!stream||busy)return;if(v.readyState>=2){const w=480,hh=Math.round(w*v.videoHeight/v.videoWidth)||640;cv.width=w;cv.height=hh;cx.drawImage(v,0,0,w,hh);
+ const d=cx.getImageData(0,0,w,hh);const q=jsQR(d.data,w,hh,{inversionAttempts:'dontInvert'});
+ if(q&&q.data){const id=passFrom(q.data);if(id){doScan(id);return}else{show({status:'bad',message:'This is not an IMA entry pass.'});busy=true;return}}}
+ raf=requestAnimationFrame(tick)}
+// guest list
+let all=[];
+function loadList(){$('listNote').textContent='Loading…';call({a:'list'}).then(j=>{if(!j.ok){$('listNote').textContent=j.message;return}all=j.list;drawList()}).catch(()=>{$('listNote').textContent='No connection.'})}
+function drawList(){const q=$('q').value.trim().toLowerCase();const rows=all.filter(g=>!q||g.name.toLowerCase().includes(q));
+ $('listNote').textContent=rows.length+' of '+all.length+' guests';
+ $('list').innerHTML=rows.slice(0,200).map((g,i)=>'<div class="row"><div class="n"><b></b><small></small></div><span class="chip '+cls(g.type)+'">'+g.type+'</span>'+(g.in?'<div class="ok">✓ '+g.at+'</div>':(g.pass?'<button type="button" data-p="'+g.pass+'">Check in</button>':''))+'</div>').join('');
+ [...$('list').querySelectorAll('.row')].forEach((el,i)=>{const g=rows[i];el.querySelector('b').textContent=g.name;el.querySelector('small').textContent=(g.test?'Test · ':'')+(g.walkin?'Walk-in':'')+(g.in&&g.by?(g.walkin?' · ':'')+'by '+g.by:'')});
+ $('ptable').tBodies[0].innerHTML='';all.forEach((g,i)=>{const tr=$('ptable').tBodies[0].insertRow();[i+1,g.name+(g.test?' (test)':''),g.type,g.in?g.at:'',g.by||''].forEach(x=>tr.insertCell().textContent=x)})}
+$('q').addEventListener('input',drawList);
+$('list').addEventListener('click',e=>{const b=e.target.closest('button[data-p]');if(!b)return;b.disabled=true;call({a:'scan',p:b.dataset.p}).then(j=>{show(j);loadList()}).catch(()=>{b.disabled=false})});
+$('print').addEventListener('click',()=>{if(!all.length){loadList();setTimeout(()=>window.print(),1500)}else window.print()});
+// new guest
+$('nf').addEventListener('submit',e=>{e.preventDefault();const btn=e.submitter||$('nf').querySelector('button');btn.disabled=true;
+ call({a:'walkin',n:$('nn').value,e:$('ne').value,m:$('nm').value,g:$('ng').value,x:$('nx').checked?'1':''}).then(j=>{show(j);if(j.ok)$('nf').reset()}).catch(()=>show({status:'bad',message:'No connection. Try again.'})).finally(()=>btn.disabled=false)});
+}
+</script></body></html>
